@@ -39,7 +39,7 @@ Pontos importantes:
 | Etapa | Entrega | Status |
 |---|---|---|
 | **1. Ponte VPS + túnel** | VPS com Caddy (HTTPS automático, uma pasta por loja), frps e o `gatekeeper` (valida cada loja e a assinatura). Loja com Frigate gravando 24h + túnel. Instalação por Docker. | **esta entrega** |
-| **2. Agente da loja (Go)** | Um único programa para Windows, macOS e Linux que: descobre câmeras na rede (ONVIF), configura o Frigate, mantém o túnel (frp embutido) e publica o endereço local para o acesso direto. Atualização automática. | próxima |
+| **2. Comodoro Studio (Go)** | App para Windows, macOS e Linux que descobre câmeras na rede (ONVIF), configura o Frigate, liga a gravação e o túnel. Falta: acesso local automático e atualização automática. | **primeira versão pronta** (`studio/`) |
 | **3. App instalável** | Instalador com interface (Windows `.exe`, macOS `.dmg`, Linux) que instala Docker/Frigate e o agente, com assistente "encontrar câmeras". | depois |
 | **4. Portal e cobrança** | Painel do administrador (cadastrar loja, gerar token, suspender), cobrança recorrente (ex.: Asaas ou Mercado Pago) que ativa e suspende sozinha, e app/PWA do cliente que escolhe acesso local ou remoto. | depois |
 
@@ -113,6 +113,7 @@ Na primeira subida o Frigate mostra no log a senha do usuário `admin`
 - `gatekeeper/`: serviço em Go, sem dependências externas. Implementa o plugin
   de servidor do frp (`Login`, `NewProxy`, `Ping`) e o `/caddy/check`, que o
   Caddy consulta a cada acesso para bloquear assinaturas suspensas. Testes: `go test ./...`.
+- `studio/`: Comodoro Studio, o app de computador (veja `studio/README.md`).
 - `mac-teste/`: kit de teste para Mac (Apple Silicon) que grava na própria pasta, com
   script para achar câmeras ONVIF na rede.
 - `client/`: Frigate + frpc (docker compose) e configuração base com gravação

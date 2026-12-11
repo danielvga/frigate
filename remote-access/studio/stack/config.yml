@@ -1,0 +1,38 @@
+# Configuração do gravador, gerada pelo Comodoro Studio.
+# As câmeras são adicionadas pelo Studio (Procurar câmeras na rede).
+
+tls:
+  enabled: false
+
+auth:
+  enabled: true
+
+mqtt:
+  enabled: false
+
+record:
+  enabled: true
+  continuous:
+    # Uma câmera 1080p usa ~20 a 40 GB por dia. Se o disco encher, o
+    # gravador apaga sozinho as gravações mais antigas.
+    days: 2
+  alerts:
+    retain:
+      days: 7
+  detections:
+    retain:
+      days: 7
+
+detect:
+  enabled: true
+
+cameras:
+  # Exemplo desligado. Some quando a primeira câmera for adicionada.
+  exemplo:
+    enabled: false
+    ffmpeg:
+      inputs:
+        - path: rtsp://usuario:senha@192.168.1.10:554/stream1
+          roles:
+            - detect
+            - record

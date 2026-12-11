@@ -1,0 +1,44 @@
+# Comodoro Monitoramento: gerado pelo Comodoro Studio.
+# Tudo fica nesta pasta: config/ (configuração e banco) e gravacoes/ (vídeos).
+#
+# Subir:   docker compose up -d
+# Parar:   docker compose down
+# Painel:  http://localhost:8971  (na rede: http://IP-DO-MAC:8971)
+services:
+  frigate:
+    container_name: comodoro-frigate
+    image: ghcr.io/blakeblackshear/frigate:stable
+    restart: unless-stopped
+    shm_size: "512mb"
+    ports:
+      - "8971:8971"       # painel com login
+      - "8554:8554"       # RTSP restream
+      - "8555:8555/tcp"   # WebRTC
+      - "8555:8555/udp"
+      # A porta 5000 (sem login) fica fechada de propósito. No Mac ela
+      # também conflita com o AirPlay.
+    environment:
+      TZ: America/Sao_Paulo
+    volumes:
+      - ./config:/config
+      - ./gravacoes:/media/frigate
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+
+  # Túnel para a VPS. Só sobe com: docker compose --profile remoto up -d
+  # (preencha o arquivo .env antes, veja .env.example)
+  tunnel:
+    container_name: comodoro-tunel
+    image: fatedier/frpc:v0.72.0
+    restart: unless-stopped
+    profiles: ["remoto"]
+    command: ["-c", "/etc/frp/frpc.toml"]
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./frpc.toml:/etc/frp/frpc.toml:ro
+    depends_on:
+      - frigate

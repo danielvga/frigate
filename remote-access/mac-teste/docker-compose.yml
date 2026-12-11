@@ -36,7 +36,9 @@ services:
     restart: unless-stopped
     profiles: ["remoto"]
     command: ["-c", "/etc/frp/frpc.toml"]
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false
     volumes:
       - ./frpc.toml:/etc/frp/frpc.toml:ro
     depends_on:
