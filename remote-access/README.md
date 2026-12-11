@@ -14,7 +14,7 @@ de fora da loja. Dentro da loja o acesso é **direto**, sem passar pela VPS.
  │ agente (frpc) ══ túnel de SAÍDA TLS ═════════════════════>│ frps   :7000              │
  └───────────────────────────────────────────────────────┘   └──────────────────────────┘
                                                                     ▲
-                                       dono fora da loja ──HTTPS── loja1.seudominio.com.br
+                                       dono fora da loja ──HTTPS── loja1.monitoramentocomodoro.codex.app.br
 ```
 
 Pontos importantes:
@@ -45,10 +45,10 @@ Hoje (etapa 1) quem está na loja já pode abrir `http://IP-DO-SERVIDOR:8971`
 direto, sem VPS. A etapa 2 deixa isso **automático**, com um único endereço:
 
 1. O agente descobre o IP local do servidor (ex.: `192.168.1.50`) e avisa a VPS.
-2. A VPS cria o nome `loja1-local.seudominio.com.br` apontando para esse IP
+2. A VPS cria o nome `loja1-local.monitoramentocomodoro.codex.app.br` apontando para esse IP
    interno e emite um certificado HTTPS válido para ele (mesma técnica usada
    pelo Plex). Esse nome só funciona de dentro da loja.
-3. O app do cliente (e a página `loja1.seudominio.com.br`) testa primeiro o
+3. O app do cliente (e a página `loja1.monitoramentocomodoro.codex.app.br`) testa primeiro o
    endereço local, com 1 segundo de limite. Respondeu: usa a rede interna, o
    vídeo nem sai da loja. Não respondeu: usa a VPS.
 
@@ -67,7 +67,9 @@ GPU, então serve para poucas câmeras.
 
 ### Na VPS
 
-1. Crie um DNS curinga `*.cameras.seudominio.com.br` apontando para o IP da VPS.
+1. No DNS de `codex.app.br`, crie dois registros apontando para o IP da VPS:
+   - `A  monitoramentocomodoro`  (endereço que as lojas usam para o túnel)
+   - `A  *.monitoramentocomodoro`  (curinga: `loja1.monitoramentocomodoro.codex.app.br`, `loja2...`)
 2. Libere as portas 80, 443 e 7000 no firewall.
 3. Configure:
 
@@ -98,7 +100,7 @@ docker compose up -d
 ```
 
 - Na loja: `http://IP-DO-SERVIDOR:8971`
-- De fora: `https://loja1.cameras.seudominio.com.br`
+- De fora: `https://loja1.monitoramentocomodoro.codex.app.br`
 
 Na primeira subida o Frigate mostra no log a senha do usuário `admin`
 (`docker compose logs frigate`).
@@ -116,6 +118,11 @@ Na primeira subida o Frigate mostra no log a senha do usuário `admin`
   contínua.
 
 Versões usadas: frp v0.72.0 e Caddy 2.11.
+
+Limite do Let's Encrypt: cada loja ganha o próprio certificado, e o Let's
+Encrypt emite até 50 certificados novos por semana para `codex.app.br`. Isso
+basta para o começo. Acima de dezenas de lojas novas por semana, trocamos para
+um certificado curinga (exige acesso à API do DNS).
 
 ## Observação sobre a marca
 

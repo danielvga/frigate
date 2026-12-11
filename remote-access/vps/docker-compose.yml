@@ -1,5 +1,5 @@
 # Ponte de acesso remoto (roda na VPS Linux).
-# Requisitos: DNS curinga *.SEU_DOMINIO apontando para o IP da VPS e as
+# Requisitos: DNS curinga *.monitoramentocomodoro.codex.app.br (e o próprio domínio) apontando para o IP da VPS e as
 # portas 80, 443 e 7000 liberadas no firewall.
 services:
   caddy:
