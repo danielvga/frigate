@@ -1,0 +1,22 @@
+# frpc: agente de túnel na loja. Abre uma conexão de SAÍDA para a VPS
+# (funciona atrás de CGNAT, sem abrir portas no roteador).
+serverAddr = "{{ .Envs.VPS_HOST }}"
+serverPort = 7000
+user = "{{ .Envs.CLIENT_ID }}"
+loginFailExit = false
+
+auth.method = "token"
+auth.token = "{{ .Envs.FRP_TOKEN }}"
+metadatas.token = "{{ .Envs.CLIENT_TOKEN }}"
+
+transport.tls.enable = true
+# Heartbeat lets the VPS drop a store soon after its subscription is suspended.
+transport.heartbeatInterval = 30
+transport.heartbeatTimeout = 90
+
+[[proxies]]
+name = "frigate"
+type = "http"
+localIP = "frigate"
+localPort = 8971
+subdomain = "{{ .Envs.CLIENT_ID }}"
