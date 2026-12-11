@@ -197,11 +197,15 @@ func (c *Client) Inspect(ctx context.Context) (*CameraInfo, error) {
 		if err := c.call(ctx, mediaURL, body, &su); err != nil || su.URI == "" {
 			continue
 		}
+		uri := sameHost(c.DeviceURL, strings.TrimSpace(su.URI))
+		if streamMissing(ctx, uri) {
+			continue
+		}
 		info.Streams = append(info.Streams, Stream{
 			Profile: firstNonEmpty(p.Name, p.Token),
 			Width:   p.Encoder.Width,
 			Height:  p.Encoder.Height,
-			URI:     WithCredentials(sameHost(c.DeviceURL, strings.TrimSpace(su.URI)), c.Username, c.Password),
+			URI:     WithCredentials(uri, c.Username, c.Password),
 		})
 	}
 	if len(info.Streams) == 0 {
