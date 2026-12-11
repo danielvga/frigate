@@ -121,4 +121,4 @@ O código do Frigate é MIT e pode ser usado comercialmente, mas o nome e o
 logo "Frigate" são marca registrada (veja `TRADEMARK.md`). O produto vendido
 precisa ter nome e logo próprios: o nome escolhido é **Comodoro
 Monitoramento**. Antes de investir em logo e domínio, vale registrar a marca
-no INPI (classes 9 e 45, software e serviços de segurança).
+no INPI (classes 9, 42 e 45: software, serviço online e segurança).
