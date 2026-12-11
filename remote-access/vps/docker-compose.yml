@@ -1,0 +1,47 @@
+# Ponte de acesso remoto (roda na VPS Linux).
+# Requisitos: registro DNS monitoramento.codex.app.br apontando para o IP da VPS e as
+# portas 80, 443 e 7000 liberadas no firewall.
+services:
+  caddy:
+    image: caddy:2.11
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - gatekeeper
+      - frps
+
+  frps:
+    image: fatedier/frps:v0.72.0
+    restart: unless-stopped
+    command: ["-c", "/etc/frp/frps.toml"]
+    ports:
+      - "7000:7000"
+    environment:
+      DOMAIN: ${DOMAIN}
+      FRP_TOKEN: ${FRP_TOKEN}
+    volumes:
+      - ./frps.toml:/etc/frp/frps.toml:ro
+    depends_on:
+      - gatekeeper
+
+  gatekeeper:
+    build: ../gatekeeper
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+      GATEKEEPER_CLIENTS: /data/clients.json
+    volumes:
+      # Mount the folder (not the file) so edits are seen without a restart.
+      - ./data:/data:ro
+
+volumes:
+  caddy_data:
+  caddy_config:

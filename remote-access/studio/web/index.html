@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comodoro Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3d5e'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23fff' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%2335c48d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0f3d5e"/><circle cx="32" cy="32" r="14" fill="none" stroke="#fff" stroke-width="6"/><circle cx="32" cy="32" r="5" fill="#35c48d"/></svg>
+    <div>
+      <h1>Comodoro Studio</h1>
+      <p>Comodoro Monitoramento</p>
+    </div>
+  </div>
+  <div class="row">
+    <span id="pill" class="pill">Carregando…</span>
+    <button id="btn-quit" class="link" title="A gravação continua funcionando">Fechar o Studio</button>
+  </div>
+</header>
+
+<main>
+  <section id="sec-folder" class="card hidden">
+    <h2>1. Onde guardar as gravações</h2>
+    <p class="muted">Escolha uma pasta num disco com bastante espaço. Uma câmera em Full HD usa de 20 a 40 GB por dia.</p>
+    <div class="row">
+      <input id="folder" type="text" spellcheck="false">
+      <button id="btn-choose" class="secondary">Escolher…</button>
+      <button id="btn-folder">Usar esta pasta</button>
+    </div>
+    <p id="folder-current" class="muted small"></p>
+  </section>
+
+  <section id="sec-docker" class="card hidden">
+    <h2>Motor de gravação</h2>
+    <div id="docker-missing" class="hidden">
+      <p>O Comodoro Studio usa o <b>OrbStack</b> (gratuito) para rodar o gravador. Instale e abra uma vez.</p>
+      <a class="button" href="https://orbstack.dev/download" target="_blank" rel="noopener">Baixar OrbStack</a>
+    </div>
+    <div id="docker-stopped" class="hidden">
+      <p>O OrbStack (ou Docker Desktop) está instalado, mas fechado. Abra o aplicativo e aguarde alguns segundos.</p>
+    </div>
+  </section>
+
+  <section id="sec-rec" class="card hidden">
+    <div class="title-row">
+      <h2>Gravação</h2>
+      <span id="rec-state" class="tag">—</span>
+    </div>
+    <div class="row">
+      <button id="btn-start">Ligar gravação</button>
+      <button id="btn-stop" class="secondary">Desligar</button>
+      <a id="btn-panel" class="button secondary" href="http://localhost:8971" target="_blank" rel="noopener">Abrir painel</a>
+    </div>
+    <dl class="facts">
+      <dt>Neste computador</dt><dd><a id="local-url" target="_blank" rel="noopener"></a></dd>
+      <dt>Na rede da loja</dt><dd><a id="lan-url" target="_blank" rel="noopener"></a></dd>
+      <dt>Usuário do painel</dt><dd>admin</dd>
+      <dt>Senha inicial</dt><dd><code id="admin-pass">—</code> <button id="btn-copy-pass" class="link">copiar</button></dd>
+    </dl>
+    <p class="muted small">A senha inicial só aparece na primeira vez. Troque depois em Configurações › Usuários no painel.</p>
+  </section>
+
+  <section id="sec-cams" class="card hidden">
+    <div class="title-row">
+      <h2>Câmeras</h2>
+      <button id="btn-discover">Procurar câmeras na rede</button>
+    </div>
+    <ul id="cam-list" class="list"></ul>
+    <div id="found" class="hidden">
+      <h3>Encontradas na rede</h3>
+      <ul id="found-list" class="list"></ul>
+    </div>
+    <details>
+      <summary>Adicionar pelo IP</summary>
+      <div class="row">
+        <input id="manual-host" type="text" placeholder="192.168.1.50 ou 192.168.1.50:8000" spellcheck="false">
+        <button id="btn-manual" class="secondary">Continuar</button>
+      </div>
+    </details>
+
+    <div id="add" class="add hidden">
+      <h3 id="add-title">Adicionar câmera</h3>
+      <div class="grid">
+        <label>Usuário da câmera<input id="cam-user" type="text" value="admin" autocomplete="off"></label>
+        <label>Senha da câmera<input id="cam-pass" type="password" autocomplete="off"></label>
+      </div>
+      <div class="row">
+        <button id="btn-connect">Conectar</button>
+        <button id="btn-cancel" class="secondary">Cancelar</button>
+      </div>
+      <div id="streams" class="hidden">
+        <p id="cam-model" class="muted"></p>
+        <div class="grid">
+          <label>Nome da câmera<input id="cam-name" type="text" placeholder="Entrada"></label>
+          <label>Gravar com<select id="sel-record"></select></label>
+          <label>Detectar com<select id="sel-detect"></select></label>
+        </div>
+        <button id="btn-save-cam">Salvar câmera</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="sec-remote" class="card hidden">
+    <div class="title-row">
+      <h2>Acesso de fora da loja</h2>
+      <span id="remote-state" class="tag">—</span>
+    </div>
+    <p class="muted">Liga o túnel seguro até o servidor da Comodoro. Na rede da loja o acesso continua direto.</p>
+    <div class="grid">
+      <label>Servidor<input id="r-host" type="text" spellcheck="false"></label>
+      <label>Nome da loja<input id="r-id" type="text" placeholder="mercado-central" spellcheck="false"></label>
+      <label>Chave do serviço<input id="r-frp" type="password" autocomplete="off"></label>
+      <label>Chave da loja<input id="r-token" type="password" autocomplete="off"></label>
+    </div>
+    <label class="check"><input id="r-enabled" type="checkbox"> Ativar acesso remoto</label>
+    <div class="row">
+      <button id="btn-remote">Salvar</button>
+      <a id="remote-url" target="_blank" rel="noopener"></a>
+    </div>
+  </section>
+
+  <section id="sec-job" class="card hidden">
+    <div class="title-row">
+      <h2 id="job-name">Trabalhando…</h2>
+      <span id="job-state" class="tag busy">em andamento</span>
+    </div>
+    <pre id="job-log"></pre>
+  </section>
+
+  <div id="toast" class="toast hidden"></div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+# Servidor local da loja: Frigate gravando 24h + túnel para a VPS.
+# Acesso na rede da loja (direto, sem passar pela VPS): http://IP-DO-COMPUTADOR:8971
+# Acesso de fora: https://monitoramento.codex.app.br/CLIENT_ID
+services:
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:stable
+    restart: unless-stopped
+    shm_size: "512mb"
+    ports:
+      - "8971:8971"   # painel (login obrigatório)
+      - "8554:8554"   # RTSP restream
+      - "8555:8555/tcp"
+      - "8555:8555/udp"  # WebRTC
+    environment:
+      TZ: America/Sao_Paulo
+    volumes:
+      - ./config:/config
+      - ./media:/media/frigate
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+
+  tunnel:
+    image: fatedier/frpc:v0.72.0
+    restart: unless-stopped
+    command: ["-c", "/etc/frp/frpc.toml"]
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./frpc.toml:/etc/frp/frpc.toml:ro
+    depends_on:
+      - frigate

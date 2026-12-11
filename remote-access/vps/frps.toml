@@ -1,0 +1,20 @@
+# frps: túnel de entrada na VPS. As lojas conectam aqui (porta 7000, TLS).
+bindPort = 7000
+
+# Tráfego HTTP das lojas (Caddy faz o HTTPS na frente e encaminha para cá).
+vhostHTTPPort = 8080
+subDomainHost = "{{ .Envs.DOMAIN }}"
+
+# Token global (primeira barreira). A autorização por loja fica no gatekeeper.
+auth.method = "token"
+auth.token = "{{ .Envs.FRP_TOKEN }}"
+transport.tls.force = true
+
+log.to = "console"
+log.level = "info"
+
+[[httpPlugins]]
+name = "gatekeeper"
+addr = "gatekeeper:9000"
+path = "/frp/handler"
+ops = ["Login", "NewProxy", "Ping"]

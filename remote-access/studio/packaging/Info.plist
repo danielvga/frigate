@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Comodoro Studio</string>
+  <key>CFBundleDisplayName</key><string>Comodoro Studio</string>
+  <key>CFBundleIdentifier</key><string>br.app.codex.comodoro.studio</string>
+  <key>CFBundleVersion</key><string>VERSION</string>
+  <key>CFBundleShortVersionString</key><string>VERSION</string>
+  <key>CFBundleExecutable</key><string>comodoro-studio</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>LSMinimumSystemVersion</key><string>12.0</string>
+  <!-- No Dock icon: the interface opens in the browser. -->
+  <key>LSUIElement</key><true/>
+  <key>NSLocalNetworkUsageDescription</key><string>O Comodoro Studio procura câmeras na rede local.</string>
+</dict>
+</plist>

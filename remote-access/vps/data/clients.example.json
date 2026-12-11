@@ -1,0 +1,10 @@
+{
+  "clients": [
+    {
+      "id": "loja1",
+      "name": "Mercado Exemplo - Centro",
+      "token_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "active": true
+    }
+  ]
+}
