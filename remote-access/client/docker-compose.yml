@@ -1,6 +1,6 @@
 # Servidor local da loja: Frigate gravando 24h + túnel para a VPS.
 # Acesso na rede da loja (direto, sem passar pela VPS): http://IP-DO-COMPUTADOR:8971
-# Acesso de fora: https://CLIENT_ID.DOMAIN
+# Acesso de fora: https://monitoramento.codex.app.br/CLIENT_ID
 services:
   frigate:
     image: ghcr.io/blakeblackshear/frigate:stable

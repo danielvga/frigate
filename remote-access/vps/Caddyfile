@@ -1,20 +1,35 @@
 {
 	email {$ACME_EMAIL}
-	# Certificado emitido sob demanda, só para lojas cadastradas.
-	on_demand_tls {
-		ask http://gatekeeper:9000/caddy/ask
-	}
 }
 
-https:// {
-	tls {
-		on_demand
+# Um único endereço para todas as lojas:
+#   https://{$DOMAIN}/loja1  ->  Frigate da loja1 (pelo túnel)
+{$DOMAIN} {
+	# /loja1 -> /loja1/
+	@semBarra path_regexp semBarra ^/([a-z0-9][a-z0-9-]{1,30}[a-z0-9])$
+	redir @semBarra /{re.semBarra.1}/ 308
+
+	@loja path_regexp loja ^/([a-z0-9][a-z0-9-]{1,30}[a-z0-9])/
+	handle @loja {
+		# Bloqueia na hora quem estiver com a assinatura suspensa.
+		forward_auth gatekeeper:9000 {
+			uri /caddy/check?client={re.loja.1}
+		}
+
+		uri strip_prefix /{re.loja.1}
+
+		reverse_proxy frps:8080 {
+			# frps roteia pelo nome interno da loja (não precisa de DNS).
+			header_up Host {re.loja.1}.{$DOMAIN}
+			# Faz o painel do Frigate funcionar dentro de /loja1/.
+			header_up X-Ingress-Path /{re.loja.1}
+			# Prende o login de cada loja ao próprio caminho, para que o
+			# navegador nunca envie a sessão de uma loja para outra.
+			header_down Set-Cookie "Path=/" "Path=/{re.loja.1}/"
+		}
 	}
 
-	# Bloqueia na hora quem estiver com a assinatura suspensa.
-	forward_auth gatekeeper:9000 {
-		uri /caddy/check
+	handle {
+		respond "Comodoro Monitoramento" 200
 	}
-
-	reverse_proxy frps:8080
 }

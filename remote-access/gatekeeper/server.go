@@ -9,8 +9,8 @@ import (
 	"strings"
 )
 
-// Server implements the frps HTTP plugin protocol and the endpoints Caddy
-// calls (on-demand TLS "ask" and forward_auth).
+// Server implements the frps HTTP plugin protocol and the forward_auth
+// endpoint Caddy calls on every remote request.
 type Server struct {
 	store  *Store
 	domain string // base domain, e.g. "example.com"
@@ -54,7 +54,6 @@ type pingContent struct {
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /frp/handler", s.handleFrp)
-	mux.HandleFunc("GET /caddy/ask", s.handleAsk)
 	mux.HandleFunc("GET /caddy/check", s.handleCheck)
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
@@ -157,30 +156,21 @@ func (s *Server) clientFromHost(host string) (string, bool) {
 	return id, true
 }
 
-// handleAsk tells Caddy whether it may obtain a certificate for a domain.
-func (s *Server) handleAsk(w http.ResponseWriter, r *http.Request) {
-	s.refresh()
-	id, ok := s.clientFromHost(r.URL.Query().Get("domain"))
-	if !ok {
-		http.Error(w, "unknown domain", http.StatusNotFound)
-		return
-	}
-	if _, exists := s.store.Get(id); !exists {
-		http.Error(w, "unknown client", http.StatusNotFound)
-		return
-	}
-	w.WriteHeader(http.StatusOK)
-}
-
 // handleCheck runs on every remote request (Caddy forward_auth), so a
 // suspended subscription is blocked immediately.
 func (s *Server) handleCheck(w http.ResponseWriter, r *http.Request) {
 	s.refresh()
-	host := r.Header.Get("X-Forwarded-Host")
-	if host == "" {
-		host = r.Host
+	// Path routing (/loja1/) passes the id as ?client=. Host routing
+	// (loja1.domain) is still accepted.
+	id := r.URL.Query().Get("client")
+	ok := clientIDPattern.MatchString(id)
+	if id == "" {
+		host := r.Header.Get("X-Forwarded-Host")
+		if host == "" {
+			host = r.Host
+		}
+		id, ok = s.clientFromHost(host)
 	}
-	id, ok := s.clientFromHost(host)
 	if !ok {
 		http.Error(w, "unknown domain", http.StatusNotFound)
 		return

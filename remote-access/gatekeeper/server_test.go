@@ -154,11 +154,10 @@ func TestCaddyEndpoints(t *testing.T) {
 		path, host string
 		want       int
 	}{
-		{"/caddy/ask?domain=loja1.example.com", "", http.StatusOK},
-		{"/caddy/ask?domain=loja2.example.com", "", http.StatusOK},
-		{"/caddy/ask?domain=loja9.example.com", "", http.StatusNotFound},
-		{"/caddy/ask?domain=loja1.evil.com", "", http.StatusNotFound},
-		{"/caddy/ask?domain=a.loja1.example.com", "", http.StatusNotFound},
+		{"/caddy/check?client=loja1", "", http.StatusOK},
+		{"/caddy/check?client=loja2", "", http.StatusPaymentRequired},
+		{"/caddy/check?client=loja9", "", http.StatusPaymentRequired},
+		{"/caddy/check?client=Bad_Id", "", http.StatusNotFound},
 		{"/caddy/check", "loja1.example.com:443", http.StatusOK},
 		{"/caddy/check", "LOJA1.example.com", http.StatusOK},
 		{"/caddy/check", "loja2.example.com", http.StatusPaymentRequired},
