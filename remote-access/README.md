@@ -110,6 +110,8 @@ Na primeira subida o Frigate mostra no log a senha do usuário `admin`
   de servidor do frp (`Login`, `NewProxy`, `Ping`) e os endpoints do Caddy
   (`/caddy/ask` para emitir certificado só para lojas cadastradas e
   `/caddy/check` para bloquear assinaturas suspensas). Testes: `go test ./...`.
+- `mac-teste/`: kit de teste para Mac (Apple Silicon) que grava na própria pasta, com
+  script para achar câmeras ONVIF na rede.
 - `client/`: Frigate + frpc (docker compose) e configuração base com gravação
   contínua.
 

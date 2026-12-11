@@ -1,0 +1,41 @@
+# Configuração de teste: grava 24h no HD extra2.
+# O jeito mais fácil de adicionar câmeras é pelo painel:
+# Configurações > Câmeras > Adicionar câmera (assistente).
+
+tls:
+  enabled: false
+
+auth:
+  enabled: true
+
+mqtt:
+  enabled: false
+
+record:
+  enabled: true
+  continuous:
+    # Uma câmera 1080p usa ~20 a 40 GB por dia. O extra2 tem ~107 GB livres,
+    # então 2 dias é seguro para o teste. Se o disco encher, o Frigate apaga
+    # sozinho as gravações mais antigas.
+    days: 2
+  alerts:
+    retain:
+      days: 7
+  detections:
+    retain:
+      days: 7
+
+detect:
+  enabled: true
+
+cameras:
+  # Exemplo desligado. Troque o endereço e mude enabled para true,
+  # ou apague e use o assistente do painel.
+  exemplo:
+    enabled: false
+    ffmpeg:
+      inputs:
+        - path: rtsp://usuario:senha@192.168.1.10:554/stream1
+          roles:
+            - detect
+            - record
